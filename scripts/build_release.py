@@ -82,6 +82,8 @@ def release_files() -> tuple[Path, ...]:
 
 def build_archive(output_dir: Path, version: str) -> tuple[Path, Path]:
     """Build the manual-install ZIP and SHA-256 checksum file."""
+    if output_dir.resolve().is_relative_to(INTEGRATION.resolve()):
+        raise ValueError("release output directory must be outside the integration")
     output_dir.mkdir(parents=True, exist_ok=True)
     archive_path = output_dir / "ha-forensic-lab.zip"
 
@@ -137,7 +139,7 @@ def main() -> int:
         "--output",
         type=Path,
         default=DEFAULT_OUTPUT,
-        help="Output directory (default: dist)",
+        help="Output directory outside the integration (default: dist)",
     )
     args = parser.parse_args()
 

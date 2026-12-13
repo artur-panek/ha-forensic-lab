@@ -5,6 +5,13 @@ All notable changes to HA Forensic Lab are documented here.
 The project follows Semantic Versioning. Pre-release versions are expected to
 change while the public alpha is being validated.
 
+## [Unreleased]
+
+### Fixed
+
+- reject release output directories inside the integration so ZIPs cannot include
+  their own build artifacts and become nondeterministic
+
 ## [0.1.0-alpha.2] - 2026-10-16
 
 ### Fixed
