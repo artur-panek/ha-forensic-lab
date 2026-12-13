@@ -3,12 +3,41 @@
 from __future__ import annotations
 
 import json
+import shutil
 import zipfile
 from pathlib import Path
 
 import pytest
 
 from scripts import build_release as builder
+
+
+@pytest.mark.parametrize("location", ["root", "nested", "symlink"])
+def test_release_output_cannot_be_inside_the_integration(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    location: str,
+) -> None:
+    integration = tmp_path / "integration"
+    shutil.copytree(builder.INTEGRATION, integration)
+    monkeypatch.setattr(builder, "INTEGRATION", integration)
+    output = integration if location == "root" else integration / "dist"
+    if location == "symlink":
+        output = tmp_path / "output-link"
+        output.symlink_to(integration, target_is_directory=True)
+    original = {
+        path: path.read_bytes()
+        for path in integration.rglob("*") if path.is_file()
+    }
+
+    with pytest.raises(ValueError, match="outside the integration"):
+        builder.build_archive(output, builder.read_version())
+
+    assert {
+        path: path.read_bytes()
+        for path in integration.rglob("*") if path.is_file()
+    } == original
+    assert not (integration / "dist").exists()
 
 
 def test_manifest_version_has_matching_changelog_section() -> None:
